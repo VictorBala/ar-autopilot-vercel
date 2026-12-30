@@ -1,1 +1,1 @@
-
+export default function handler(req,res){res.setHeader('Access-Control-Allow-Origin','*');res.setHeader('Access-Control-Allow-Headers','Content-Type');res.setHeader('Access-Control-Allow-Methods','GET,POST,OPTIONS');if(req.method==='OPTIONS')return res.status(200).end();res.json({ok:true,assistant:!!process.env.VAPI_ASSISTANT_ID,phone:!!process.env.VAPI_PHONE_NUMBER_ID,key:!!process.env.VAPI_PRIVATE_KEY})}
