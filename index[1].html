@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AR Autopilot - Live</title>
+<style>body{font-family:system-ui;background:#0f766e;margin:0;padding:20px;color:#111}.card{background:#fff;border-radius:16px;padding:20px;max-width:900px;margin:16px auto;box-shadow:0 10px 30px #0003}h1{color:#fff;text-align:center}input{width:100%;padding:12px;margin:6px 0 14px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box}button{background:#f59e0b;border:0;padding:13px 20px;border-radius:10px;font-weight:700;cursor:pointer;margin:4px}.teal{background:#0f766e;color:#fff}pre{background:#111;color:#7CFC98;padding:14px;border-radius:10px;white-space:pre-wrap;min-height:120px}.warn{background:#fef3c7;padding:12px;border-radius:10px}</style></head>
+<body><h1>AR Autopilot — Real AI Agent</h1>
+<div class="card"><div class="warn"><b>FREE TRIAL • Non-HIPAA</b> — sample claims / your own phone only.</div>
+<label>Backend URL</label><input id="backend" value="https://ar-autopilot-vercel.vercel.app">
+<label>Payer / Your Mobile (E.164)</label><input id="number" placeholder="+91xxxxxxxxxx">
+<label>Patient Initials</label><input id="patient" value="J.D.">
+<label>Claim Number</label><input id="claim" value="CLM-1001">
+<label>Payer Name</label><input id="payer" value="UnitedHealthcare">
+<button class="teal" onclick="testConn()">Test Connection</button>
+<button onclick="callNow()">📞 Call Now — Victor</button>
+<p id="status"></p><pre id="log">Ready.</pre></div>
+<script>
+const log=m=>{document.getElementById('log').textContent+= "\n"+m};
+async function testConn(){const b=document.getElementById('backend').value.replace(/\/$/,'');try{const r=await fetch(b+'/health');const d=await r.json();document.getElementById('status').textContent='✅ Connected '+JSON.stringify(d);log('Health: '+JSON.stringify(d))}catch(e){document.getElementById('status').textContent='❌ '+e.message;log('Error: '+e.message)}}
+async function callNow(){const b=document.getElementById('backend').value.replace(/\/$/,'');const number=document.getElementById('number').value.trim();if(!number.startsWith('+'))return alert('Enter number like +91...');if(!confirm('REAL CALL: Victor will call '+number+' now?'))return;log('Calling '+number+' ...');try{const r=await fetch(b+'/api/call',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customerNumber:number,variableValues:{patientName:document.getElementById('patient').value,claimNumber:document.getElementById('claim').value,payerName:document.getElementById('payer').value}})});const d=await r.json();log('Call response: '+JSON.stringify(d));if(d.id)poll(b,d.id)}catch(e){log('Call error: '+e.message)}}
+async function poll(b,id){for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,5000));try{const r=await fetch(b+'/api/call/'+id);const d=await r.json();log('Status: '+(d.status||'')+' '+(d.endedReason||''));if(d.status==='ended'){log('Summary: '+(d.summary||d.analysis?.summary||''));log('Transcript:\n'+(d.transcript||d.artifact?.transcript||''));break}}catch(e){log('Poll error '+e.message)}}}
+</script></body></html>
